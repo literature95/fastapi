@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>文件管理系统</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="app">
+        <header class="header">
+            <h1>📁 文件管理系统</h1>
+        </header>
+
+        <nav class="tabs">
+            <button class="tab active" data-tab="files">📋 文件管理</button>
+            <button class="tab" data-tab="video">🎬 视频合成</button>
+            <button class="tab" data-tab="api">📖 API 文档</button>
+        </nav>
+
+        <div class="tab-panel active" id="tab-files">
+        <section class="upload-section">
+            <div class="upload-area" id="uploadArea">
+                <div class="upload-icon">📤</div>
+                <p>拖拽文件到此处或点击上传</p>
+                <input type="file" id="fileInput" hidden>
+                <div class="upload-options">
+                    <select id="uploadCategory">
+                        <option value="other">其他</option>
+                        <option value="document">文档</option>
+                        <option value="image">图片</option>
+                        <option value="video">视频</option>
+                        <option value="audio">音频</option>
+                        <option value="archive">压缩包</option>
+                    </select>
+                    <input type="text" id="uploadDesc" placeholder="文件描述（可选）">
+                    <button id="uploadBtn" class="btn btn-primary">上传</button>
+                </div>
+                <div class="upload-progress hidden" id="uploadProgress">
+                    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+                    <span id="progressText">上传中...</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="toolbar">
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="搜索文件名或描述...">
+                <button id="searchBtn" class="btn btn-outline">🔍 搜索</button>
+            </div>
+            <div class="filter-box">
+                <select id="categoryFilter">
+                    <option value="">全部分类</option>
+                </select>
+            </div>
+            <button id="refreshBtn" class="btn btn-outline">🔄 刷新</button>
+        </section>
+
+        <section class="file-table-wrap">
+            <table class="file-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>文件名</th>
+                        <th>大小</th>
+                        <th>分类</th>
+                        <th>描述</th>
+                        <th>上传时间</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody id="fileTableBody">
+                    <tr><td colspan="7" class="empty-tip">加载中...</td></tr>
+                </tbody>
+            </table>
+        </section>
+
+        <div class="pagination" id="pagination"></div>
+        </div>
+
+        <div class="tab-panel" id="tab-video">
+            <section class="video-section">
+                <div class="video-form-card">
+                    <h2>🎬 视频合成</h2>
+                    <p class="video-form-desc">输入图片 URL 和音频 URL，合成 MP4 视频</p>
+                    <div class="video-form-group">
+                        <label for="videoImageUrl">图片 URL</label>
+                        <input type="text" id="videoImageUrl" placeholder="https://example.com/image.jpg">
+                    </div>
+                    <div class="video-form-group">
+                        <label for="videoAudioUrl">音频 URL</label>
+                        <input type="text" id="videoAudioUrl" placeholder="https://example.com/audio.mp3">
+                    </div>
+                    <div class="video-form-group">
+                        <label for="videoOutputName">输出文件名（可选）</label>
+                        <input type="text" id="videoOutputName" placeholder="留空自动生成文件名">
+                    </div>
+                    <div class="video-form-actions">
+                        <button id="generateBtn" class="btn btn-primary">⚡ 合成视频</button>
+                    </div>
+                    <div class="video-progress hidden" id="videoProgress">
+                        <div class="progress-bar"><div class="progress-fill" id="videoProgressFill"></div></div>
+                        <span id="videoProgressText">合成中...</span>
+                    </div>
+                    <div class="video-result hidden" id="videoResult">
+                        <p class="video-result-msg" id="videoResultMsg"></p>
+                        <video id="videoPreview" controls style="width:100%;max-width:480px;border-radius:8px;margin-top:12px;display:none;"></video>
+                    </div>
+                </div>
+                <div class="video-form-card" style="margin-top:20px;">
+                    <h2>📝 字幕生成</h2>
+                    <p class="video-form-desc">输入视频 URL，生成 SRT / VTT 字幕文件</p>
+                    <div class="video-form-group">
+                        <label for="subtitleSourceUrl">视频 URL</label>
+                        <input type="text" id="subtitleSourceUrl" placeholder="https://example.com/video.mp4">
+                    </div>
+                    <div class="video-form-group">
+                        <label for="subtitleType">字幕格式</label>
+                        <select id="subtitleType">
+                            <option value="srt">SRT</option>
+                            <option value="vtt">VTT (WebVTT)</option>
+                        </select>
+                    </div>
+                    <div class="video-form-actions">
+                        <button id="subtitleGenBtn" class="btn btn-primary">📝 生成字幕</button>
+                    </div>
+                    <div class="video-progress hidden" id="subtitleProgress">
+                        <div class="progress-bar"><div class="progress-fill" id="subtitleProgressFill"></div></div>
+                        <span id="subtitleProgressText">字幕生成中...</span>
+                    </div>
+                    <div class="video-result hidden" id="subtitleResult">
+                        <p class="video-result-msg" id="subtitleResultMsg"></p>
+                        <div id="subtitleBillInfo" style="font-size:13px;color:#667085;margin-top:8px;"></div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <div class="tab-panel" id="tab-api">
+            <div class="api-docs"></div>
+        </div>
+    </div>
+
+    <div class="modal-overlay hidden" id="detailModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>文件详情</h3>
+                <button class="modal-close" id="closeModal">&times;</button>
+            </div>
+            <div class="modal-body" id="modalBody"></div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
